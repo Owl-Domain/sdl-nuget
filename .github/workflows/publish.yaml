@@ -9,12 +9,16 @@ permissions:
 jobs:
   sdl3:
     uses: ./.github/workflows/publish_sdl3.yaml
+    secrets: inherit
 
   sdl3_ttf:
     uses: ./.github/workflows/publish_sdl3_ttf.yaml
+    secrets: inherit
 
   sdl3_mixer:
     uses: ./.github/workflows/publish_sdl3_mixer.yaml
+    secrets: inherit
 
   sdl3_image:
     uses: ./.github/workflows/publish_sdl3_image.yaml
+    secrets: inherit
