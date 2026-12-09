@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       suffix:
-        description: Version suffix (separator prefix required).
+        description: Version suffix (optional).
         type: string
         required: false
         default: ''
@@ -31,20 +31,22 @@ jobs:
       - name: Print NuGet package files.
         run: tree src/sdl3_mixer
 
-      - name: Setup Mono.
-        run: sudo apt install mono-devel
-
-      - name: Setup NuGet.
-        uses: nuget/setup-nuget@v3
+      - name: Setup the .NET development environment.
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: latest
 
       - name: Build the NuGet package.
         working-directory: src/sdl3_mixer
         run: |
-          VERSION=$(cat version | sed "s/^release-//")${{ inputs.suffix }}
-          nuget pack sdl3_mixer.nuspec \
-            -OutputDirectory ../packages/ \
-            -Verbosity detailed \
-            -Properties "version=$VERSION;branch=$(git rev-parse --abbrev-ref HEAD);commit=$(git rev-parse HEAD)"
+          VERSION=$(cat version | sed "s/^release-//")
+          dotnet pack sdl3_mixer.nuspec \
+            --output ../packages/ \
+            -verbosity detailed \
+            --version "$VERSION" \
+            --version-suffix "${{ inputs.suffix }}" \
+            --property:"branch=$(git rev-parse --abbrev-ref HEAD)" \
+            --property:"commit=$(git rev-parse HEAD)"
 
       - name: Upload NuGet package as an artifact.
         uses: actions/upload-artifact@v7
@@ -60,8 +62,8 @@ jobs:
 
       - name: NuGet push.
         run: |
-          nuget push src/packages/* \
-          -SkipDuplicate \
-          -Source https://api.nuget.org/v3/index.json \
-          -ApiKey ${{ steps.login.outputs.NUGET_API_KEY }}
+          dotnet nuget push src/packages/* \
+          --skip-duplicate \
+          --source https://api.nuget.org/v3/index.json \
+          --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
           echo "New package version should be available at https://www.nuget.org/packages/OwlDomain.SDL3.Image.Native (once indexed)." >> $GITHUB_STEP_SUMMARY
