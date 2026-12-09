@@ -3,6 +3,9 @@ name: Publish SDL3 & friends
 on:
   workflow_dispatch:
 
+permissions:
+  id-token: write
+
 jobs:
   sdl3:
     uses: ./.github/workflows/publish_sdl3.yaml
