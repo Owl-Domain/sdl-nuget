@@ -6,6 +6,7 @@ on:
     paths:
       - src/sdl3/**
 
+  workflow_call:
   workflow_dispatch:
     inputs:
       suffix:

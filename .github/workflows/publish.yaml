@@ -1,0 +1,17 @@
+name: Publish SDL3 & friends
+
+on:
+  workflow_dispatch:
+
+jobs:
+  sdl3:
+    uses: ./.github/workflows/publish_sdl3.yaml
+
+  sdl3_ttf:
+    uses: ./.github/workflows/publish_sdl3_ttf.yaml
+
+  sdl3_mixer:
+    uses: ./.github/workflows/publish_sdl3_mixer.yaml
+
+  sdl3_image:
+    uses: ./.github/workflows/publish_sdl3_image.yaml
